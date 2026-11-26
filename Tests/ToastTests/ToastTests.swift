@@ -44,6 +44,20 @@ final class ToastTests: XCTestCase {
         self.wait(for: [settled], timeout: 2)
     }
 
+    func testTapCallsOnTapAndHides() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.isHidden = false
+        self.window = window
+
+        var tapped = false
+        let toast = Toast.present("Hello", duration: .long, in: window) { tapped = true }
+
+        toast?.tapHandler()
+
+        XCTAssertTrue(tapped)
+        XCTAssertEqual(toast?.isVisible, false)
+    }
+
     // MARK: Private
 
     private var window: UIWindow?

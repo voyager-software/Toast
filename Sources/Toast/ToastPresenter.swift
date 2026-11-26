@@ -211,7 +211,8 @@ public extension Toast {
         withSpinner: Bool = false,
         duration: Toast.Duration = .short,
         position: Toast.Position = .top,
-        in view: UIView? = nil
+        in view: UIView? = nil,
+        onTap: (() -> Void)? = nil
     ) -> Toast? {
         guard let view = view ?? UIApplication.shared.appWindow else { return nil }
 
@@ -220,7 +221,9 @@ public extension Toast {
             imageName: imageName,
             color: color,
             withSpinner: withSpinner
-        ).show(in: view, position: position)
+        )
+        toast.onTap = onTap
+        _ = toast.show(in: view, position: position)
 
         if duration != .indefinite {
             toast.hide(after: duration.rawValue)

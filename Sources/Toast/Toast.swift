@@ -51,6 +51,9 @@ public final class Toast: UIView {
         }
     }
 
+    /// Called when the toast is tapped, before it hides itself.
+    public var onTap: (() -> Void)?
+
     public func setImage(imageName: String) {
         self.imageView.image = UIImage(systemName: imageName)
     }
@@ -185,7 +188,8 @@ public final class Toast: UIView {
         return glass
     }
 
-    @objc private func tapHandler() {
+    @objc func tapHandler() {
+        self.onTap?()
         self.hide()
     }
 
