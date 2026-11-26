@@ -61,25 +61,41 @@ public extension Toast {
     }
 
     func hide(after delay: TimeInterval = .zero) {
+        // Wait before changing anything. A delayed `UIView.animate` runs its animation block
+        // straight away and only delays the visual change, so hiding through it would turn off
+        // user interaction (`setVisible(false)`) the moment a timed toast appears.
+        guard delay > 0 else {
+            self.hideNow()
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.hideNow()
+        }
+    }
+
+    func hide(after delay: Toast.Duration) {
+        self.hide(after: delay.rawValue)
+    }
+
+    /// Hides at once, unless it's already hiding (e.g. tapped before its timer ran out).
+    private func hideNow() {
+        guard self.isVisible else { return }
+
         UIView.animate(
             withDuration: Self.contentHideTime,
-            delay: delay,
+            delay: 0,
             options: .curveEaseIn,
             animations: { self.setContentVisible(false) }
         )
         UIView.animate(
             withDuration: Self.hideTime,
-            delay: delay,
+            delay: 0,
             options: [],
             animations: self.animationsForHide,
             completion: { _ in
                 self.removeFromSuperview()
             }
         )
-    }
-
-    func hide(after delay: Toast.Duration) {
-        self.hide(after: delay.rawValue)
     }
 
     private func addTo(_ parentView: UIView, position: Position) {
